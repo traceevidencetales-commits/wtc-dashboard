@@ -4,7 +4,7 @@
 // ======================================
 
 // 1. Yahan apna Supabase Project URL paste karo
-const SUPABASE_URL = "https://wepodqpfucuxdouqpgnk.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://wepodqpfucuxdouqpgnk.supabase.co";
 
 // 2. Yahan apni Supabase Publishable API Key paste karo
 const SUPABASE_KEY = "sb_publishable_KL-VhgRQoJgbE7SoQ0lGZQ_bEByoIcr";

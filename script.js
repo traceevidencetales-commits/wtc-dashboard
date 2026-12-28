@@ -1,18 +1,15 @@
-
 // ======================================
-// WTC DASHBOARD - SUPABASE CONNECTION
+// WTC DASHBOARD - PUBLIC + ADMIN SYSTEM
 // ======================================
 
-// 1. Yahan apna Supabase Project URL paste karo
 const SUPABASE_URL = "https://wepodqpfucuxdouqpgnk.supabase.co";
-
-// 2. Yahan apni Supabase Publishable API Key paste karo
 const SUPABASE_KEY = "sb_publishable_KL-VhgRQoJgbE7SoQ0lGZQ_bEByoIcr";
 
 let db = null;
 let customers = [];
 let campaigns = [];
 let currentUser = null;
+let navigationReady = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,16 +27,12 @@ function notify(message) {
   alert(message);
 }
 
-function loadSupabaseLibrary() {
-  return new Promise((resolve, reject) => {
-    if (window.supabase?.createClient) return resolve();
+function showPublicPage() {
+  if ($("publicPage")) $("publicPage").style.display = "block";
+  if ($("adminApp")) $("adminApp").style.display = "none";
 
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-    script.onload = resolve;
-    script.onerror = () => reject(new Error("Supabase library load nahi hui."));
-    document.head.appendChild(script);
-  });
+  const login = $("wtcLoginScreen");
+  if (login) login.remove();
 }
 
 function createLoginScreen() {
@@ -58,33 +51,47 @@ function createLoginScreen() {
     <div style="width:100%;max-width:390px;background:#151515;
       border:1px solid #8d1515;border-radius:15px;padding:28px;
       box-shadow:0 0 35px #8d151544">
+
       <h2 style="text-align:center;color:#ff3030;margin-top:0">
-        WTC DASHBOARD
+        WTC ADMIN LOGIN
       </h2>
+
       <p style="text-align:center;color:#aaa">
-        Sign in to your dashboard
+        Sign in to your private dashboard
       </p>
-      <input id="wtcEmail" type="email" placeholder="Email address"
+
+      <input id="wtcEmail" type="email" placeholder="Admin email"
         style="box-sizing:border-box;width:100%;padding:13px;margin:8px 0;
         background:#222;color:white;border:1px solid #444;border-radius:7px">
+
       <input id="wtcPassword" type="password" placeholder="Password"
         style="box-sizing:border-box;width:100%;padding:13px;margin:8px 0;
         background:#222;color:white;border:1px solid #444;border-radius:7px">
-      <button id="wtcLoginBtn" style="width:100%;padding:13px;margin-top:12px;
+
+      <button id="wtcLoginBtn"
+        style="width:100%;padding:13px;margin-top:12px;
         background:#c91d25;color:white;border:0;border-radius:7px;
-        font-weight:bold;cursor:pointer">LOGIN</button>
-      <button id="wtcSignupBtn" style="width:100%;padding:13px;margin-top:9px;
-        background:#292929;color:white;border:1px solid #555;border-radius:7px;
-        cursor:pointer">CREATE ACCOUNT</button>
-      <p id="wtcAuthMessage" style="color:#ff7777;text-align:center;
-        font-size:13px"></p>
+        font-weight:bold;cursor:pointer">
+        LOGIN
+      </button>
+
+      <button id="wtcCancelBtn"
+        style="width:100%;padding:13px;margin-top:9px;
+        background:#292929;color:white;border:1px solid #555;
+        border-radius:7px;cursor:pointer">
+        CANCEL
+      </button>
+
+      <p id="wtcAuthMessage"
+        style="color:#ff7777;text-align:center;font-size:13px">
+      </p>
     </div>
   `;
 
   document.body.appendChild(screen);
 
   $("wtcLoginBtn").onclick = signIn;
-  $("wtcSignupBtn").onclick = signUp;
+  $("wtcCancelBtn").onclick = showPublicPage;
 }
 
 async function signIn() {
@@ -107,39 +114,8 @@ async function signIn() {
 
   $("wtcLoginBtn").disabled = false;
 
-  if (error) message.textContent = error.message;
-}
-
-async function signUp() {
-  const email = $("wtcEmail").value.trim();
-  const password = $("wtcPassword").value;
-  const message = $("wtcAuthMessage");
-
-  if (!email || password.length < 6) {
-    message.textContent = "Email aur kam az kam 6 characters ka password do.";
-    return;
-  }
-
-  $("wtcSignupBtn").disabled = true;
-  message.textContent = "Creating account...";
-
-  const { data, error } = await db.auth.signUp({
-    email,
-    password
-  });
-
-  $("wtcSignupBtn").disabled = false;
-
   if (error) {
     message.textContent = error.message;
-    return;
-  }
-
-  if (data.session) {
-    message.textContent = "Account created. Dashboard opening...";
-  } else {
-    message.textContent =
-      "Account request created. Email confirmation zaroori ho sakti hai.";
   }
 }
 
@@ -180,8 +156,14 @@ function renderEverything() {
 }
 
 function renderDashboard() {
-  if ($("totalCustomers")) $("totalCustomers").textContent = customers.length;
-  if ($("totalCampaigns")) $("totalCampaigns").textContent = campaigns.length;
+  if ($("totalCustomers")) {
+    $("totalCustomers").textContent = customers.length;
+  }
+
+  if ($("totalCampaigns")) {
+    $("totalCampaigns").textContent = campaigns.length;
+  }
+
   if ($("completedCampaigns")) {
     $("completedCampaigns").textContent =
       campaigns.filter(c => c.status === "Completed").length;
@@ -193,8 +175,11 @@ function renderDashboard() {
 
   if ($("recentActivity")) {
     const recent = campaigns.slice(0, 5);
+
     $("recentActivity").innerHTML = recent.length
-      ? recent.map(c => `<p>${safe(c.title)} — ${safe(c.status)}</p>`).join("")
+      ? recent.map(c =>
+          `<p>${safe(c.title)} — ${safe(c.status)}</p>`
+        ).join("")
       : "<p>No campaigns yet.</p>";
   }
 }
@@ -223,12 +208,16 @@ function renderCustomerOptions() {
   if (!select) return;
 
   const previous = select.value;
-  select.innerHTML = '<option value="">Select customer</option>' +
+
+  select.innerHTML =
+    '<option value="">Select customer</option>' +
     customers.map(c =>
       `<option value="${safe(c.id)}">${safe(c.name)}</option>`
     ).join("");
 
-  if (customers.some(c => c.id === previous)) select.value = previous;
+  if (customers.some(c => c.id === previous)) {
+    select.value = previous;
+  }
 }
 
 function renderCampaigns() {
@@ -241,25 +230,33 @@ function renderCampaigns() {
         <strong>${safe(c.title)}</strong>
         <p>Target: ${safe(c.target_hours)} hours</p>
         <p>Status: ${safe(c.status)}</p>
-        <a href="${safe(c.video_url)}" target="_blank" rel="noopener noreferrer">
+
+        <a href="${safe(c.video_url)}" target="_blank"
+          rel="noopener noreferrer">
           Open video link
         </a>
+
         <div style="margin-top:8px">
           <button data-complete-campaign="${safe(c.id)}">
             Mark completed
           </button>
-          <button data-delete-campaign="${safe(c.id)}">Delete</button>
+
+          <button data-delete-campaign="${safe(c.id)}">
+            Delete
+          </button>
         </div>
       </div>
     `).join("")
     : "<p>No campaigns added yet.</p>";
 
   container.querySelectorAll("[data-complete-campaign]").forEach(button => {
-    button.onclick = () => updateCampaignStatus(button.dataset.completeCampaign);
+    button.onclick = () =>
+      updateCampaignStatus(button.dataset.completeCampaign);
   });
 
   container.querySelectorAll("[data-delete-campaign]").forEach(button => {
-    button.onclick = () => deleteCampaign(button.dataset.deleteCampaign);
+    button.onclick = () =>
+      deleteCampaign(button.dataset.deleteCampaign);
   });
 }
 
@@ -267,15 +264,18 @@ function renderReports() {
   const container = $("reportContent");
   if (!container) return;
 
-  const completed = campaigns.filter(c => c.status === "Completed").length;
-  const active = campaigns.filter(c => c.status === "Active").length;
+  const completed =
+    campaigns.filter(c => c.status === "Completed").length;
+
+  const active =
+    campaigns.filter(c => c.status === "Active").length;
 
   container.innerHTML = `
     <p>Total customers: ${customers.length}</p>
     <p>Total campaigns: ${campaigns.length}</p>
     <p>Active campaigns: ${active}</p>
     <p>Completed campaigns: ${completed}</p>
-    <p>These are campaign records, not verified YouTube watch hours.</p>
+    <p>Campaign records are not verified YouTube watch hours.</p>
   `;
 }
 
@@ -320,7 +320,12 @@ async function addCampaign(event) {
   const targetHours = Number($("campaignTarget")?.value);
   const deadline = $("campaignDeadline")?.value || null;
 
-  if (!title || !videoUrl || !Number.isFinite(targetHours) || targetHours <= 0) {
+  if (
+    !title ||
+    !videoUrl ||
+    !Number.isFinite(targetHours) ||
+    targetHours <= 0
+  ) {
     return notify("Campaign title, video URL aur valid target hours enter karo.");
   }
 
@@ -348,7 +353,11 @@ async function addCampaign(event) {
 async function deleteCustomer(id) {
   if (!confirm("Is customer ko delete karna hai?")) return;
 
-  const { error } = await db.from("customers").delete().eq("id", id);
+  const { error } = await db
+    .from("customers")
+    .delete()
+    .eq("id", id);
+
   if (error) return notify(error.message);
 
   await loadRecords();
@@ -357,7 +366,11 @@ async function deleteCustomer(id) {
 async function deleteCampaign(id) {
   if (!confirm("Is campaign ko delete karna hai?")) return;
 
-  const { error } = await db.from("campaigns").delete().eq("id", id);
+  const { error } = await db
+    .from("campaigns")
+    .delete()
+    .eq("id", id);
+
   if (error) return notify(error.message);
 
   await loadRecords();
@@ -375,6 +388,9 @@ async function updateCampaignStatus(id) {
 }
 
 function setupNavigation() {
+  if (navigationReady) return;
+  navigationReady = true;
+
   document.querySelectorAll("[data-page]").forEach(button => {
     button.addEventListener("click", () => {
       const page = button.dataset.page;
@@ -399,48 +415,55 @@ function showDashboard() {
   const login = $("wtcLoginScreen");
   if (login) login.remove();
 
-  const firstPage = $("dashboard");
-  if (firstPage) firstPage.style.display = "block";
+  if ($("publicPage")) $("publicPage").style.display = "none";
+  if ($("adminApp")) $("adminApp").style.display = "block";
+
+  document.querySelectorAll(".page").forEach(section => {
+    section.style.display = "none";
+  });
+
+  if ($("dashboard")) $("dashboard").style.display = "block";
 
   setupNavigation();
 }
 
 async function startApp() {
+  showPublicPage();
+
   if (
     !SUPABASE_URL.startsWith("https://") ||
-    SUPABASE_KEY.includes("PASTE_YOUR")
+    !SUPABASE_KEY ||
+    SUPABASE_KEY === "PASTE_YOUR_PUBLISHABLE_KEY_HERE"
   ) {
-    alert("script.js mein apna Supabase Project URL aur Publishable API Key paste karo.");
+    alert("script.js mein apni Supabase Publishable API Key paste karo.");
     return;
   }
 
   try {
-    await loadSupabaseLibrary();
+    if (!window.supabase?.createClient) {
+      const script = document.createElement("script");
+      script.src =
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
 
-    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      document.head.appendChild(script);
 
-    createLoginScreen();
-
-    const { data } = await db.auth.getSession();
-
-    if (data.session) {
-      currentUser = data.session.user;
-      showDashboard();
-      await loadRecords();
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = () =>
+          reject(new Error("Supabase library load nahi hui."));
+      });
     }
 
-    db.auth.onAuthStateChange(async (event, session) => {
-      if (session) {
-        currentUser = session.user;
-        showDashboard();
-        await loadRecords();
-      } else {
-        currentUser = null;
-        customers = [];
-        campaigns = [];
+    db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    if ($("adminLoginButton")) {
+      $("adminLoginButton").addEventListener("click", () => {
         createLoginScreen();
-      }
-    });
+      });
+    }
 
     if ($("customerForm")) {
       $("customerForm").addEventListener("submit", addCustomer);
@@ -457,6 +480,30 @@ async function startApp() {
         }
       });
     }
+
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session) {
+      currentUser = data.session.user;
+      showDashboard();
+      await loadRecords();
+    }
+
+    db.auth.onAuthStateChange((event, session) => {
+      if (session) {
+        currentUser = session.user;
+        showDashboard();
+
+        setTimeout(() => loadRecords(), 0);
+      } else {
+        currentUser = null;
+        customers = [];
+        campaigns = [];
+        showPublicPage();
+      }
+    });
 
   } catch (error) {
     console.error(error);

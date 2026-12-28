@@ -14,94 +14,117 @@
     <div class="particles"></div>
   </div>
 
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">▶</span>
-      <span>WTC DASHBOARD</span>
-    </div>
-    <button id="profileButton">Logout</button>
-  </header>
+  <!-- PUBLIC WEBSITE -->
+  <section id="publicPage">
+    <header class="topbar">
+      <div class="brand">▶ WTC</div>
+      <button id="adminLoginButton" class="btn">Admin Login</button>
+    </header>
 
-  <aside class="sidebar">
-    <h3>MAIN MENU</h3>
-    <button data-page="dashboard" class="active">Dashboard</button>
-    <button data-page="customers">Customers</button>
-    <button data-page="campaigns">Campaigns</button>
-    <button data-page="panels">50 Panels</button>
-    <button data-page="reports">Reports</button>
-  </aside>
+    <main class="public-content">
+      <h1>WATCH TIME COMPLETE</h1>
+      <p>Welcome to WTC. Your platform for campaign management and progress tracking.</p>
 
-  <main class="main-content">
-
-    <section class="page" id="dashboard">
-      <h1>Dashboard</h1>
-      <p>Welcome to WTC Management System</p>
-
-      <div class="stats">
-        <div class="stat-card">
-          <h3>Total Customers</h3>
-          <h2 id="totalCustomers">0</h2>
+      <div class="public-services">
+        <div class="service-card">
+          <h2>Campaign Management</h2>
+          <p>Organize and manage your campaigns in one place.</p>
         </div>
-        <div class="stat-card">
-          <h3>Total Campaigns</h3>
-          <h2 id="totalCampaigns">0</h2>
+        <div class="service-card">
+          <h2>Progress Tracking</h2>
+          <p>Keep track of campaign progress and status.</p>
         </div>
-        <div class="stat-card">
-          <h3>Completed Campaigns</h3>
-          <h2 id="completedCampaigns">0</h2>
+        <div class="service-card">
+          <h2>Reports</h2>
+          <p>View organized campaign information and reports.</p>
         </div>
       </div>
 
-      <h2>Recent Activity</h2>
-      <div id="recentActivity"></div>
-      <p id="currentDate"></p>
-    </section>
+      <p class="public-note">For services and information, contact the WTC team.</p>
+    </main>
+  </section>
 
-    <section class="page" id="customers" style="display:none">
-      <h1>Customers Management</h1>
+  <!-- PRIVATE ADMIN DASHBOARD -->
+  <div id="adminApp" style="display:none;">
 
-      <form id="customerForm">
-        <input id="customerName" placeholder="Customer name" required>
-        <input id="customerEmail" type="email" placeholder="Customer email">
-        <button type="submit">Add Customer</button>
-      </form>
+    <header class="topbar">
+      <div class="brand">▶ WTC ADMIN</div>
+      <button id="profileButton">Logout</button>
+    </header>
 
-      <div id="customerList"></div>
-    </section>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <h2>WTC Dashboard</h2>
+        <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+        <button class="nav-btn" data-page="customers">Customers</button>
+        <button class="nav-btn" data-page="campaigns">Campaigns</button>
+        <button class="nav-btn" data-page="panels">Panels</button>
+        <button class="nav-btn" data-page="reports">Reports</button>
+      </aside>
 
-    <section class="page" id="campaigns" style="display:none">
-      <h1>Campaign Management</h1>
+      <main class="main-content">
 
-      <form id="campaignForm">
-        <input id="campaignTitle" placeholder="Campaign title" required>
+        <section class="page active" id="dashboard">
+          <h1>Dashboard</h1>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h3>Total Customers</h3>
+              <strong id="totalCustomers">0</strong>
+            </div>
+            <div class="stat-card">
+              <h3>Total Campaigns</h3>
+              <strong id="totalCampaigns">0</strong>
+            </div>
+            <div class="stat-card">
+              <h3>Completed Campaigns</h3>
+              <strong id="completedCampaigns">0</strong>
+            </div>
+          </div>
+          <h2>Recent Activity</h2>
+          <div id="recentActivity"></div>
+          <p id="currentDate"></p>
+        </section>
 
-        <select id="campaignCustomer">
-          <option value="">Select customer</option>
-        </select>
+        <section class="page" id="customers">
+          <h1>Customers</h1>
+          <form id="customerForm">
+            <input id="customerName" type="text" placeholder="Customer name" required>
+            <input id="customerEmail" type="email" placeholder="Customer email">
+            <button type="submit">Add Customer</button>
+          </form>
+          <div id="customerList"></div>
+        </section>
 
-        <input id="videoUrl" type="url" placeholder="Video URL" required>
-        <input id="campaignTarget" type="number" min="1" placeholder="Target hours" required>
-        <input id="campaignDeadline" type="date">
+        <section class="page" id="campaigns">
+          <h1>Campaigns</h1>
+          <form id="campaignForm">
+            <input id="campaignTitle" type="text" placeholder="Campaign title" required>
+            <select id="campaignCustomer">
+              <option value="">Select customer</option>
+            </select>
+            <input id="videoUrl" type="url" placeholder="Video URL">
+            <input id="campaignTarget" type="number" min="1" placeholder="Target hours" required>
+            <input id="campaignDeadline" type="date">
+            <button type="submit">Create Campaign</button>
+          </form>
+          <div id="campaignList"></div>
+        </section>
 
-        <button type="submit">Create Campaign</button>
-      </form>
+        <section class="page" id="panels">
+          <h1>Panels</h1>
+          <div id="panelGrid"></div>
+        </section>
 
-      <div id="campaignList"></div>
-    </section>
+        <section class="page" id="reports">
+          <h1>Reports</h1>
+          <div id="reportContent"></div>
+        </section>
 
-    <section class="page" id="panels" style="display:none">
-      <h1>50 Management Panels</h1>
-      <p>Campaign management panels. These are placeholders, not playback or watch-time generators.</p>
-      <div id="panelGrid"></div>
-    </section>
+      </main>
+    </div>
+  </div>
 
-    <section class="page" id="reports" style="display:none">
-      <h1>Reports</h1>
-      <div id="reportContent"></div>
-    </section>
-
-  </main>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>

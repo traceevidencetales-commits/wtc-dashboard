@@ -4,324 +4,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080509">
-  <meta name="description" content="WTC - Watch Time Complete Campaign Management">
-  <title>WTC | Watch Time Complete</title>
-
-  <!-- External stylesheet -->
+  <title>WTC - Watch Time Complete</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-  <!-- Animated background -->
-  <div class="cosmos" aria-hidden="true">
-    <div class="nebula nebula-one"></div>
-    <div class="nebula nebula-two"></div>
+  <div class="cosmos">
+    <div class="nebula"></div>
     <div class="particles"></div>
   </div>
 
-  <!-- Header -->
   <header class="topbar">
-
     <div class="brand">
-      <div class="brand-mark">WTC</div>
-
-      <div class="brand-info">
-        <h2>WATCH TIME COMPLETE</h2>
-        <p>CAMPAIGN MANAGEMENT SYSTEM</p>
-      </div>
+      <span class="brand-mark">▶</span>
+      <span>WTC DASHBOARD</span>
     </div>
-
-    <div class="header-right">
-      <span class="connection-status">
-        <span class="status-dot"></span>
-        SYSTEM ONLINE
-      </span>
-
-      <button class="profile-btn" id="profileButton">
-        ADMIN
-      </button>
-    </div>
-
+    <button id="profileButton">Logout</button>
   </header>
 
-  <!-- Application layout -->
-  <div class="app-layout">
+  <aside class="sidebar">
+    <h3>MAIN MENU</h3>
+    <button data-page="dashboard" class="active">Dashboard</button>
+    <button data-page="customers">Customers</button>
+    <button data-page="campaigns">Campaigns</button>
+    <button data-page="panels">50 Panels</button>
+    <button data-page="reports">Reports</button>
+  </aside>
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
+  <main class="main-content">
 
-      <div class="sidebar-heading">MAIN MENU</div>
+    <section class="page" id="dashboard">
+      <h1>Dashboard</h1>
+      <p>Welcome to WTC Management System</p>
 
-      <nav class="navigation">
-
-        <button class="nav-btn active" data-page="dashboard">
-          <span>▦</span> Dashboard
-        </button>
-
-        <button class="nav-btn" data-page="customers">
-          <span>♙</span> Customers
-        </button>
-
-        <button class="nav-btn" data-page="campaigns">
-          <span>▶</span> Campaigns
-        </button>
-
-        <button class="nav-btn" data-page="panels">
-          <span>▤</span> 50 Management Panels
-        </button>
-
-        <button class="nav-btn" data-page="reports">
-          <span>▥</span> Reports
-        </button>
-
-        <button class="nav-btn" data-page="settings">
-          <span>⚙</span> Settings
-        </button>
-
-      </nav>
-
-      <div class="sidebar-bottom">
-        <div class="sidebar-version">WTC SYSTEM</div>
-        <div class="sidebar-version">VERSION 1.0</div>
+      <div class="stats">
+        <div class="stat-card">
+          <h3>Total Customers</h3>
+          <h2 id="totalCustomers">0</h2>
+        </div>
+        <div class="stat-card">
+          <h3>Total Campaigns</h3>
+          <h2 id="totalCampaigns">0</h2>
+        </div>
+        <div class="stat-card">
+          <h3>Completed Campaigns</h3>
+          <h2 id="completedCampaigns">0</h2>
+        </div>
       </div>
 
-    </aside>
+      <h2>Recent Activity</h2>
+      <div id="recentActivity"></div>
+      <p id="currentDate"></p>
+    </section>
 
-    <!-- Main content -->
-    <main class="content">
+    <section class="page" id="customers" style="display:none">
+      <h1>Customers Management</h1>
 
-      <!-- Dashboard -->
-      <section id="dashboard" class="page">
+      <form id="customerForm">
+        <input id="customerName" placeholder="Customer name" required>
+        <input id="customerEmail" type="email" placeholder="Customer email">
+        <button type="submit">Add Customer</button>
+      </form>
 
-        <div class="page-heading">
-          <div>
-            <h1>Dashboard</h1>
-            <p>Welcome to your WTC management system.</p>
-          </div>
+      <div id="customerList"></div>
+    </section>
 
-          <div class="date-display" id="currentDate"></div>
-        </div>
+    <section class="page" id="campaigns" style="display:none">
+      <h1>Campaign Management</h1>
 
-        <div class="stats-grid">
+      <form id="campaignForm">
+        <input id="campaignTitle" placeholder="Campaign title" required>
 
-          <article class="stat-card">
-            <span>Total Customers</span>
-            <strong id="totalCustomers">0</strong>
-            <small>Registered customers</small>
-          </article>
+        <select id="campaignCustomer">
+          <option value="">Select customer</option>
+        </select>
 
-          <article class="stat-card">
-            <span>Total Campaigns</span>
-            <strong id="totalCampaigns">0</strong>
-            <small>Campaign records</small>
-          </article>
+        <input id="videoUrl" type="url" placeholder="Video URL" required>
+        <input id="campaignTarget" type="number" min="1" placeholder="Target hours" required>
+        <input id="campaignDeadline" type="date">
 
-          <article class="stat-card">
-            <span>Completed Campaigns</span>
-            <strong id="completedCampaigns">0</strong>
-            <small>Completed records</small>
-          </article>
+        <button type="submit">Create Campaign</button>
+      </form>
 
-          <article class="stat-card">
-            <span>Management Panels</span>
-            <strong>50</strong>
-            <small>Available panels</small>
-          </article>
+      <div id="campaignList"></div>
+    </section>
 
-        </div>
+    <section class="page" id="panels" style="display:none">
+      <h1>50 Management Panels</h1>
+      <p>Campaign management panels. These are placeholders, not playback or watch-time generators.</p>
+      <div id="panelGrid"></div>
+    </section>
 
-        <div class="content-card">
-          <div class="card-heading">
-            <h2>Recent Activity</h2>
-            <span class="live-label">LIVE RECORDS</span>
-          </div>
+    <section class="page" id="reports" style="display:none">
+      <h1>Reports</h1>
+      <div id="reportContent"></div>
+    </section>
 
-          <div id="recentActivity">
-            No activity yet.
-          </div>
-        </div>
+  </main>
 
-      </section>
-
-      <!-- Customers -->
-      <section id="customers" class="page hidden">
-
-        <div class="page-heading">
-          <div>
-            <h1>Customers</h1>
-            <p>Manage your customer records.</p>
-          </div>
-        </div>
-
-        <div class="content-card">
-
-          <h2>Add New Customer</h2>
-
-          <form id="customerForm" class="form-grid">
-
-            <input
-              id="customerName"
-              type="text"
-              placeholder="Customer name"
-              required
-            >
-
-            <input
-              id="customerEmail"
-              type="email"
-              placeholder="Email address (optional)"
-            >
-
-            <button type="submit" class="primary-btn">
-              + Add Customer
-            </button>
-
-          </form>
-
-        </div>
-
-        <div class="content-card">
-
-          <h2>Customer Records</h2>
-
-          <div id="customerList">
-            No customers added.
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- Campaigns -->
-      <section id="campaigns" class="page hidden">
-
-        <div class="page-heading">
-          <div>
-            <h1>Campaigns</h1>
-            <p>Manage genuine promotional campaigns.</p>
-          </div>
-        </div>
-
-        <div class="content-card">
-
-          <h2>Create New Campaign</h2>
-
-          <form id="campaignForm" class="form-grid">
-
-            <input
-              id="campaignTitle"
-              type="text"
-              placeholder="Campaign title"
-              required
-            >
-
-            <select id="campaignCustomer" required>
-              <option value="">Select customer</option>
-            </select>
-
-            <input
-              id="videoUrl"
-              type="url"
-              placeholder="YouTube video URL"
-              required
-            >
-
-            <input
-              id="campaignTarget"
-              type="number"
-              min="1"
-              placeholder="Campaign target (hours)"
-              required
-            >
-
-            <input
-              id="campaignDeadline"
-              type="date"
-              required
-            >
-
-            <button type="submit" class="primary-btn">
-              + Create Campaign
-            </button>
-
-          </form>
-
-        </div>
-
-        <div class="content-card">
-
-          <h2>Campaign Records</h2>
-
-          <div id="campaignList">
-            No campaigns created.
-          </div>
-
-        </div>
-
-      </section>
-
-      <!-- Management Panels -->
-      <section id="panels" class="page hidden">
-
-        <div class="page-heading">
-          <div>
-            <h1>50 Management Panels</h1>
-            <p>Organize customer campaigns in separate panels.</p>
-          </div>
-        </div>
-
-        <div id="panelGrid" class="panel-grid"></div>
-
-      </section>
-
-      <!-- Reports -->
-      <section id="reports" class="page hidden">
-
-        <div class="page-heading">
-          <div>
-            <h1>Reports</h1>
-            <p>Review campaign management records.</p>
-          </div>
-        </div>
-
-        <div class="content-card">
-          <h2>Campaign Summary</h2>
-          <div id="reportContent">
-            No report data available.
-          </div>
-        </div>
-
-      </section>
-
-      <!-- Settings -->
-      <section id="settings" class="page hidden">
-
-        <div class="page-heading">
-          <div>
-            <h1>Settings</h1>
-            <p>Manage your WTC application preferences.</p>
-          </div>
-        </div>
-
-        <div class="content-card">
-          <h2>Application Information</h2>
-          <p>Application: WTC</p>
-          <p>Full Name: Watch Time Complete</p>
-          <p>Version: 1.0</p>
-          <p>Storage: Browser storage (temporary setup)</p>
-          <p>Cloud database: Pending Supabase integration</p>
-        </div>
-
-      </section>
-
-    </main>
-
-  </div>
-
-  <!-- JavaScript -->
   <script src="script.js"></script>
-
 </body>
 </html>
